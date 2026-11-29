@@ -1549,5 +1549,10 @@
   "An agent set on its own page keeps that setting.": "在智能体自己页面上设过的，以那里为准。",
   "Plan prices": "订阅价格",
   "Monthly price (USD)": "月费（美元）",
-  "Plan name": "订阅名称"
+  "Plan name": "订阅名称",
+  "{{input}} in · {{output}} out": "输入 {{input}} · 输出 {{output}}",
+  "Catalog models": "目录中的模型",
+  "{{number}} custom": "{{number}} 个自定义",
+  "Search models": "搜索模型",
+  "No model matches": "没有匹配的模型"
 }

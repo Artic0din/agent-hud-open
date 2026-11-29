@@ -25,13 +25,46 @@ fn route_kind(route: &str) -> &'static str {
     }
 }
 
+/// A price as the page shows it, per million tokens.
+fn price_json(quote: Option<(pricing::Origin, String, [f64; 4])>) -> Value {
+    json!(quote.map(|(origin, currency, rates)| json!({
+        "origin": origin.name(),
+        "currency": currency,
+        "input": rates[0],
+        "output": rates[1],
+        "cacheRead": rates[2],
+        "cacheWrite": rates[3],
+    })))
+}
+
+/// Every model the catalog lists, used or not, so the owner can price any.
+fn catalog(settings: &Value) -> Vec<Value> {
+    pricing::catalog_entries()
+        .into_iter()
+        .map(|(vendor, model)| {
+            // A Claude model reads as its family and version, as on the rest of the page.
+            let source = if vendor == "Anthropic" { "claude" } else { "catalog" };
+            json!({
+                "id": format!("catalog-model:{model}"),
+                "vendor": vendor,
+                "model": model,
+                "name": crate::naming::model_names::consumer_name(&format!("{source}-model:{model}")),
+                "price": price_json(pricing::catalog_price_quote(model)),
+                "custom": settings["customPrices"][model],
+            })
+        })
+        .collect()
+}
+
 impl AgentHudCore {
     pub(crate) fn price_list(&mut self) -> Result<Value, String> {
         self.ensure_usage_projection();
         self.prepare_meters()?;
         let now = chrono::Utc::now().timestamp_millis();
         let Some(view) = self.meters.view.as_ref() else {
-            return Ok(json!({"kind":"prices","models":[],"relays":[],"localHosts":[]}));
+            return Ok(
+                json!({"kind":"prices","models":[],"relays":[],"localHosts":[],"catalog":catalog(&self.settings)}),
+            );
         };
         let settings = &self.settings;
         let mut relays = BTreeMap::<String, Value>::new();
@@ -67,14 +100,7 @@ impl AgentHudCore {
                     "route": route,
                     "routeKind": kind,
                     "tokens": tokens,
-                    "price": quote.map(|(origin, currency, rates)| json!({
-                        "origin": origin.name(),
-                        "currency": currency,
-                        "input": rates[0],
-                        "output": rates[1],
-                        "cacheRead": rates[2],
-                        "cacheWrite": rates[3],
-                    })),
+                    "price": price_json(quote),
                     "custom": settings["customPrices"][model.as_str()],
                 })
             })
@@ -84,6 +110,7 @@ impl AgentHudCore {
             "models": models,
             "relays": relays.into_values().collect::<Vec<_>>(),
             "localHosts": locals.into_values().collect::<Vec<_>>(),
+            "catalog": catalog(settings),
         }))
     }
 }
@@ -199,6 +226,64 @@ mod tests {
                 json!({"key": "relayMultipliers", "value": {"x.example.com": 0}})
             )
             .is_err());
+    }
+
+    #[test]
+    fn the_price_page_lists_every_catalog_model_with_its_own_price() {
+        let temp = tempfile::tempdir().unwrap();
+        let mut core = AgentHudCore::new(vec![], temp.path().join("app"));
+        let row = |list: &Value, model: &str| {
+            list["catalog"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| row["model"] == model)
+                .cloned()
+                .unwrap_or_else(|| panic!("{model} in the catalog"))
+        };
+        let list = core.request("price_list", json!({})).unwrap();
+        let carbon = row(&list, "gemini-4-carbon");
+        assert_eq!(
+            (&carbon["id"], &carbon["vendor"], &carbon["name"]),
+            (
+                &json!("catalog-model:gemini-4-carbon"),
+                &json!("Google"),
+                &json!("gemini-4-carbon")
+            )
+        );
+        assert_eq!(
+            carbon["price"],
+            json!({"origin":"catalog","currency":"USD","input":4.0,"output":20.0,"cacheRead":0.2,"cacheWrite":4.0})
+        );
+        assert_eq!(carbon["custom"], Value::Null);
+        assert_eq!(row(&list, "claude-fable-5-2")["name"], "Fable 5.2");
+        assert_eq!(row(&list, "claude-fable-5-2")["price"]["currency"], "USD");
+        assert_eq!(row(&list, "gemini-4-hydrogen")["price"]["input"], 1.5);
+        let glm = row(&list, "glm-5-turbo");
+        assert_eq!(
+            (&glm["price"]["currency"], &glm["price"]["input"]),
+            (&json!("CNY"), &json!(5.0))
+        );
+        let vendors = list["catalog"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["vendor"].as_str().unwrap().to_lowercase())
+            .collect::<Vec<_>>();
+        assert!(vendors.windows(2).all(|pair| pair[0] <= pair[1]));
+
+        core.request(
+            "set_setting",
+            json!({"key": "customPrices", "value": {"gemini-4-carbon": {"currency": "USD", "input": 1.0, "output": 2.0, "cacheRead": null, "cacheWrite": null}}}),
+        )
+        .unwrap();
+        let carbon = row(
+            &core.request("price_list", json!({})).unwrap(),
+            "gemini-4-carbon",
+        );
+        assert_eq!(carbon["price"]["origin"], "custom");
+        assert_eq!(carbon["price"]["output"], 2.0);
+        assert_eq!(carbon["custom"]["input"], 1.0);
     }
 
     #[test]

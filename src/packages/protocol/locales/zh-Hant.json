@@ -1549,5 +1549,10 @@
   "An agent set on its own page keeps that setting.": "在 Agent 自己頁面上設過的，以那裡為準。",
   "Plan prices": "方案價格",
   "Monthly price (USD)": "月費（美元）",
-  "Plan name": "方案名稱"
+  "Plan name": "方案名稱",
+  "{{input}} in · {{output}} out": "輸入 {{input}} · 輸出 {{output}}",
+  "Catalog models": "目錄中的模型",
+  "{{number}} custom": "{{number}} 個自訂",
+  "Search models": "搜尋模型",
+  "No model matches": "沒有相符的模型"
 }

@@ -1549,5 +1549,10 @@
   "An agent set on its own page keeps that setting.": "에이전트 페이지에서 따로 설정한 항목은 그 설정을 따릅니다.",
   "Plan prices": "요금제 가격",
   "Monthly price (USD)": "월 요금(USD)",
-  "Plan name": "요금제 이름"
+  "Plan name": "요금제 이름",
+  "{{input}} in · {{output}} out": "입력 {{input}} · 출력 {{output}}",
+  "Catalog models": "카탈로그 모델",
+  "{{number}} custom": "{{number}}개 사용자 지정",
+  "Search models": "모델 검색",
+  "No model matches": "일치하는 모델 없음"
 }

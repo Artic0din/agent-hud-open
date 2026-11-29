@@ -17,7 +17,7 @@ export function PriceEditor({
   onSave,
   onCancel,
 }: {
-  row: PriceRow;
+  row: Pick<PriceRow, "price">;
   custom: CustomPrice | null;
   pending: boolean;
   t: Translate;

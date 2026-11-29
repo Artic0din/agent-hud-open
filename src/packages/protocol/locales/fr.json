@@ -1613,5 +1613,10 @@
   "An agent set on its own page keeps that setting.": "Ce qui est réglé sur la page d’un agent prime pour cet agent.",
   "Plan prices": "Prix des forfaits",
   "Monthly price (USD)": "Prix mensuel (USD)",
-  "Plan name": "Nom du forfait"
+  "Plan name": "Nom du forfait",
+  "{{input}} in · {{output}} out": "{{input}} en entrée · {{output}} en sortie",
+  "Catalog models": "Modèles du catalogue",
+  "{{number}} custom": "{{number}} personnalisés",
+  "Search models": "Rechercher des modèles",
+  "No model matches": "Aucun modèle ne correspond"
 }

@@ -25,6 +25,7 @@ import { LinkButton, Segments } from "./SettingsControls";
 import { MultiplierInput, PriceEditor } from "./PriceFields";
 import { usePending } from "./use-pending";
 import { PlanPricesSection } from "./PlanPricesSection";
+import { CatalogPricesSection } from "./CatalogPricesSection";
 
 /**
  * The price page: every model used in the last 30 days, folded under the
@@ -33,7 +34,7 @@ import { PlanPricesSection } from "./PlanPricesSection";
  * owner's price, or free on this computer). A group opens by itself when it
  * has a model nothing prices. Under them, the fallbacks: each relay's
  * multiplier and what each local address is. Above them, each signed-in
- * account's monthly plan price.
+ * account's monthly plan price. Last, every model the catalog lists.
  */
 export function PricesPane({ snapshot, action }: SettingsPaneProps) {
   const t = useT();
@@ -78,7 +79,7 @@ export function PricesPane({ snapshot, action }: SettingsPaneProps) {
     custom: [t("Custom"), "blue"],
     local: [t("Local"), "green"],
   };
-  const origin = (row: PriceRow): [string, PillTone] =>
+  const origin = (row: Pick<PriceRow, "price">): [string, PillTone] =>
     row.price
       ? (origins[row.price.origin] ?? [row.price.origin, "gray"])
       : [t("Unpriced"), "orange"];
@@ -250,6 +251,17 @@ export function PricesPane({ snapshot, action }: SettingsPaneProps) {
           ))}
         </Section>
       )}
+      {list?.catalog?.length ? (
+        <CatalogPricesSection
+          rows={list.catalog}
+          customPrices={customPrices}
+          pending={pending}
+          t={t}
+          origin={origin}
+          money={money}
+          onSave={(next) => save("customPrices", next)}
+        />
+      ) : null}
     </Page>
   );
 }

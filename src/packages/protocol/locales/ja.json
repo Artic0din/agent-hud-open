@@ -1549,5 +1549,10 @@
   "An agent set on its own page keeps that setting.": "エージェントのページで設定した項目は、そちらが優先されます。",
   "Plan prices": "プランの価格",
   "Monthly price (USD)": "月額（USD）",
-  "Plan name": "プラン名"
+  "Plan name": "プラン名",
+  "{{input}} in · {{output}} out": "入力 {{input}} · 出力 {{output}}",
+  "Catalog models": "カタログのモデル",
+  "{{number}} custom": "カスタム {{number}} 件",
+  "Search models": "モデルを検索",
+  "No model matches": "一致するモデルはありません"
 }

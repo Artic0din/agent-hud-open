@@ -1581,5 +1581,10 @@
   "An agent set on its own page keeps that setting.": "Was auf der Seite eines Agenten eingestellt ist, gilt für diesen Agenten.",
   "Plan prices": "Tarifpreise",
   "Monthly price (USD)": "Monatspreis (USD)",
-  "Plan name": "Tarifname"
+  "Plan name": "Tarifname",
+  "{{input}} in · {{output}} out": "{{input}} ein · {{output}} aus",
+  "Catalog models": "Katalogmodelle",
+  "{{number}} custom": "{{number}} eigene",
+  "Search models": "Modelle suchen",
+  "No model matches": "Kein Modell passt"
 }
