@@ -218,6 +218,16 @@ impl AgentHudCore {
         paths
     }
 
+    /// Whether saved checkpoints still need their list cost written.
+    pub(crate) fn has_unpriced_logs(&self) -> bool {
+        self.database.is_some()
+            && !self.pricing_stalled
+            && self
+                .logs
+                .values()
+                .any(|head| !head.list_cost_priced || head.unpriced_tokens.is_none())
+    }
+
     /// Works out the list cost of up to `limit` logs saved before it was kept.
     fn price_unpriced_logs(&mut self, limit: usize) {
         let Some(database) = &self.database else {
@@ -230,6 +240,8 @@ impl AgentHudCore {
             .map(|(path, _)| path.clone())
             .take(limit)
             .collect::<Vec<_>>();
+        let attempted = unpriced.len();
+        let mut saved = 0usize;
         let now = Utc::now().timestamp_millis();
         for path in unpriced {
             let key = path.to_string_lossy();
@@ -239,9 +251,32 @@ impl AgentHudCore {
             if head.price(database, &key).is_err() {
                 continue;
             }
-            if let Ok(encoded) = serde_json::to_string(&*head) {
-                let _ = checkpoints::update_head(database, &key, &encoded, now);
+            let persisted = serde_json::to_string(&*head).ok().is_some_and(|encoded| {
+                checkpoints::update_head(database, &key, &encoded, now).is_ok()
+            });
+            if persisted {
+                saved += 1;
+            } else {
+                head.list_cost_priced = false;
             }
+        }
+        if attempted > 0 {
+            self.pricing_stalled = saved == 0;
+        }
+        if saved > 0 {
+            self.statistics.revision = self.statistics.revision.wrapping_add(1);
+            self.sessions_revision = self.sessions_revision.wrapping_add(1);
+            self.listed_rows = None;
+        }
+        let checked_on = crate::pricing::catalog_fingerprint();
+        if self.pricing_checked_on.as_deref() != Some(checked_on)
+            && self
+                .logs
+                .values()
+                .all(|head| head.list_cost_priced && head.unpriced_tokens.is_some())
+            && crate::data_version::record_pricing_checked_on(database, checked_on).is_ok()
+        {
+            self.pricing_checked_on = Some(checked_on.into());
         }
     }
 

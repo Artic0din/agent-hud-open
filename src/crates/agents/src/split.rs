@@ -157,7 +157,7 @@ pub fn of_log<'a>(agent: &'a str, client: Option<&str>) -> &'a str {
         ("claude", Some("claude-desktop" | "claude-desktop-3p" | "local-agent")) => CLAUDE_DESKTOP,
         ("codex", Some("Desktop")) => CODEX_DESKTOP,
         ("antigravity", Some("IDE")) => ANTIGRAVITY_IDE,
-        ("antigravity", Some("CLI" | "CLI · exec")) => ANTIGRAVITY_CLI,
+        ("antigravity", Some("CLI" | "CLI · exec" | "ACP")) => ANTIGRAVITY_CLI,
         _ => agent,
     }
 }

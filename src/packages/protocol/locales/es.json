@@ -1080,6 +1080,7 @@
   "That session has no turn in progress, so nothing was sent. If it still needs this, send it with delivery queue.": "Esa sesión no tiene ningún turno en curso, así que no se envió nada. Si aún lo necesita, envíalo con delivery queue.",
   "That's it": "Eso es todo",
   "The 30-day API value divided by the monthly list price": "El valor de API de 30 días dividido entre el precio de lista mensual",
+  "The 30-day API value divided by the monthly price": "El valor de API de 30 días dividido por el precio mensual",
   "The Antigravity CLI can't be connected.": "No se puede conectar con Antigravity CLI.",
   "The Antigravity CLI status line or Agent HUD installation record was modified externally; restore its previous configuration first.": "La línea de estado de Antigravity CLI o el registro de instalación de Agent HUD se modificaron externamente; restaura primero su configuración anterior.",
   "The Claude Code engine returned unrecognised usage data": "El motor de Claude Code devolvió datos de uso no reconocidos",
@@ -1609,5 +1610,13 @@
   "Let agents decide when to steer": "Dejar que los agentes decidan cuándo intervenir",
   "Agents then interrupt each other's turns without asking you, to correct work in progress.": "Los agentes interrumpirán entonces el turno en curso de otras sesiones sin preguntarte, para corregir el trabajo.",
   "This goes into your current turn: take it into the work at hand, with no reply of its own. What it changes belongs in this turn's result. Only if it asks you something, answer with {{tool}}, reply_to: {{id}}.": "Esto entra en tu turno en curso: incorpóralo al trabajo actual, sin una respuesta aparte. Lo que cambie va en el resultado de este turno. Solo si te pregunta algo, responde con {{tool}}, reply_to: {{id}}.",
-  "An agent set on its own page keeps that setting.": "Lo que se ajuste en la página de un agente se mantiene para ese agente."
+  "An agent set on its own page keeps that setting.": "Lo que se ajuste en la página de un agente se mantiene para ese agente.",
+  "Plan prices": "Precios de los planes",
+  "Monthly price (USD)": "Precio mensual (USD)",
+  "Plan name": "Nombre del plan",
+  "{{input}} in · {{output}} out": "{{input}} entrada · {{output}} salida",
+  "Catalog models": "Modelos del catálogo",
+  "{{number}} custom": "{{number}} personalizados",
+  "Search models": "Buscar modelos",
+  "No model matches": "Ningún modelo coincide"
 }

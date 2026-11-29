@@ -123,7 +123,7 @@ pub fn client_category(agent: &str, client: &str) -> (Category, Option<String>) 
         ("codex", "IDE") => fixed(Category::Ide, "vscode"),
         ("antigravity", "Desktop") => fixed(Category::Desktop, "antigravity"),
         ("antigravity", "CLI") => (Category::Cli, None),
-        ("antigravity", "CLI · exec") => (Category::Sdk, None),
+        ("antigravity", "CLI · exec" | "ACP") => (Category::Sdk, None),
         ("antigravity", "IDE") => fixed(Category::Ide, "antigravity"),
         (_, other) => fixed(Category::Others, other),
     }

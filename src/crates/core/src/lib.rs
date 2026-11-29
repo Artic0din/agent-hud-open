@@ -125,6 +125,11 @@ pub struct AgentHudCore {
     storage_issue: Option<String>,
     /// The data version the ledger records (`data_version`).
     data_version: Option<String>,
+    /// The catalog snapshot date (`pricing::checked_on`) recorded in the ledger.
+    pricing_checked_on: Option<String>,
+    /// True after a repricing pass could not persist any checkpoint, so the
+    /// fast collector schedule does not spin against a failing database.
+    pricing_stalled: bool,
     /// Why the ledger is being read through, until it has been.
     indexing_run: Option<data_version::Run>,
     /// Whether a pass has listed every log since launch, so that nothing
@@ -180,7 +185,7 @@ impl AgentHudCore {
             .ok()
             .and_then(|bytes| serde_json::from_slice(&bytes).ok())
             .unwrap_or(Value::Null);
-        let mut settings = json!({"quotaDisplay":"consumed","codexHomes":[],"claudeHomes":[],"antigravityCliSettings":[],"appearance":"system","appearanceFollowsScreen":false,"language":"system","clientHooks":false,"optInApprovals":[],"readCopilotQuota":false,"quotaReading":{},"approvalWaitMinutes":10,"launchAtLogin":true,"animations":true,"hudVisible":true,"showMenuBarIcon":true,"hudTools":false,"claudeAnswers":true,"agentMessages":false,"agentMessagesAsUser":false,"agentMessagesReplies":"whenNeeded","agentMessagesSteerOnOwn":false,"agentMessagesLimit":10,"claudeMessages":true,"deepseekMessages":true,"liveStatus":true,"answerInHud":true,"answerOn":[],"answerOff":[],"autoApprove":false,"autoApproveOn":[],"autoApproveOff":[],"relayReading":[],"customPrices":{},"relayMultipliers":{},"localKinds":{},"guide":null});
+        let mut settings = json!({"quotaDisplay":"consumed","codexHomes":[],"claudeHomes":[],"antigravityCliSettings":[],"appearance":"system","appearanceFollowsScreen":false,"language":"system","clientHooks":false,"optInApprovals":[],"readCopilotQuota":false,"quotaReading":{},"approvalWaitMinutes":10,"launchAtLogin":true,"animations":true,"hudVisible":true,"showMenuBarIcon":true,"hudTools":false,"claudeAnswers":true,"agentMessages":false,"agentMessagesAsUser":false,"agentMessagesReplies":"whenNeeded","agentMessagesSteerOnOwn":false,"agentMessagesLimit":10,"claudeMessages":true,"deepseekMessages":true,"liveStatus":true,"answerInHud":true,"answerOn":[],"answerOff":[],"autoApprove":false,"autoApproveOn":[],"autoApproveOff":[],"relayReading":[],"customPrices":{},"customPlanPrices":{},"relayMultipliers":{},"localKinds":{},"guide":null});
         if let Some(values) = stored["settings"].as_object() {
             for (key, value) in values {
                 if settings.get(key).is_some() {
@@ -216,6 +221,12 @@ impl AgentHudCore {
             ),
         };
         let recorded = database.as_ref().and_then(data_version::recorded);
+        let pricing_checked_on = database.as_ref().and_then(data_version::pricing_checked_on);
+        if pricing_checked_on.as_deref() != Some(pricing::catalog_fingerprint()) {
+            for head in logs.values_mut() {
+                head.list_cost_priced = false;
+            }
+        }
         // Logs whose calls the ledger lost are read again, as a run of its own.
         let lost = database.as_ref().map_or(0, |db| {
             data_version::mark_lost_calls(db, &mut logs).unwrap_or(0)
@@ -256,6 +267,8 @@ impl AgentHudCore {
             database,
             storage_issue,
             data_version: recorded,
+            pricing_checked_on,
+            pricing_stalled: false,
             indexing_run,
             listed_once: false,
             discovery: Vec::new(),

@@ -121,6 +121,9 @@ impl crate::AgentHudCore {
         ) {
             self.requests.apply_settings(&self.settings);
         }
+        if key == crate::plan_value::custom::SETTING {
+            self.statistics.revision = self.statistics.revision.wrapping_add(1);
+        }
         self.apply_user_prices();
         Ok(())
     }
@@ -133,6 +136,7 @@ impl crate::AgentHudCore {
             for head in self.logs.values_mut() {
                 head.list_cost_priced = false;
             }
+            self.pricing_stalled = false;
             self.meters.view = None;
             self.statistics.revision = self.statistics.revision.wrapping_add(1);
         }
@@ -236,6 +240,8 @@ impl crate::AgentHudCore {
                                 && matches!(kind.as_str(), Some("model" | "gateway"))
                         })
                 }) => {}
+            // The owner's monthly price by account id (`plan_value::custom`).
+            "customPlanPrices" if crate::plan_value::custom::valid(value) => {}
             // How far each agent's quota may be read, by agent id (agents
             // `quota_reading::SETTING`).
             "quotaReading" if agent_hud_agents::account::quota_reading::valid(value) => {}
@@ -264,12 +270,16 @@ impl crate::AgentHudCore {
         let stored: Value =
             serde_json::from_slice(&fs::read(&self.settings_path).map_err(|e| e.to_string())?)
                 .map_err(|e| format!("Preferences could not be read: {e}"))?;
+        let plan_prices = self.settings[crate::plan_value::custom::SETTING].clone();
         if let Some(values) = stored["settings"].as_object() {
             for (key, value) in values {
                 if self.settings.get(key).is_some() {
                     self.settings[key] = value.clone();
                 }
             }
+        }
+        if self.settings[crate::plan_value::custom::SETTING] != plan_prices {
+            self.statistics.revision = self.statistics.revision.wrapping_add(1);
         }
         self.requests.apply_settings(&self.settings);
         self.apply_user_prices();

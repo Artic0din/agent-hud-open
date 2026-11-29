@@ -1,5 +1,7 @@
 // Quota windows, their metrics and history, and what a plan is worth.
 
+import type { CustomPlanPrice } from "./prices-relays.ts";
+
 export interface Quota {
   id: string;
   /** A sampled CLI report, whose freshness follows observedAt. */
@@ -165,6 +167,8 @@ export interface PlanValueAccount {
   name: string;
   /** The reported plan in words, for a plan the catalog does not price. */
   planLabel: string | null;
+  /** The owner's price when set, which `plan` then carries. */
+  custom?: CustomPlanPrice | null;
   plan: PlanTier | null;
   /** The provider's calls on this Mac over the stretch at API list prices,
    * by currency; calls through a relay or a coding plan are left out. */

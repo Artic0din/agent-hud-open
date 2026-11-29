@@ -322,6 +322,13 @@ to 80%; a lower one when at least 2 such cycles all show their peak (read
 within 1/24 of the window before the reset) and every window's busiest use
 would have fitted a cheaper tier at 80%.
 
+An owner's own monthly price for an account (`customPlanPrices`, by account
+id: `monthlyUSD`, at least 0.01 and at most 100,000, and an optional `name`)
+replaces its tier's list price, or prices an account whose plan the catalog
+cannot name. The multiple is then worked out against that price, no advice is
+given, and the account's `custom` holds the price. Settings → Prices lists each
+such account above its models, where the price is set or cleared.
+
 Existing original history is read without launching or modifying the original
 app. Quota samples require exact provider/account/window identities. Transcript
 facts require matching source paths, parser codecs, file signatures and completed

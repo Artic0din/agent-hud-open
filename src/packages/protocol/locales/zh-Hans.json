@@ -1062,6 +1062,7 @@
   "That session has no turn in progress, so nothing was sent. If it still needs this, send it with delivery queue.": "那个会话没有正在进行的一轮，所以什么都没有发出。如果它仍然需要这条消息，改用 delivery queue 发送。",
   "That's it": "就是这样",
   "The 30-day API value divided by the monthly list price": "近 30 天 API 价值除以每月标价",
+  "The 30-day API value divided by the monthly price": "30 天 API 价值除以月付价格",
   "The Antigravity CLI can't be connected.": "无法连接 Antigravity CLI。",
   "The Antigravity CLI status line or Agent HUD installation record was modified externally; restore its previous configuration first.": "Antigravity CLI 的状态栏或 Agent HUD 安装记录已被其他程序修改，请先恢复原有配置。",
   "The Claude Code engine returned unrecognised usage data": "Claude Code 引擎返回了无法识别的额度数据",
@@ -1545,5 +1546,13 @@
   "Let agents decide when to steer": "让智能体自己决定何时插话",
   "Agents then interrupt each other's turns without asking you, to correct work in progress.": "打开后，智能体会不经询问打断其他会话正在进行的这一轮，用来纠正手上的工作。",
   "This goes into your current turn: take it into the work at hand, with no reply of its own. What it changes belongs in this turn's result. Only if it asks you something, answer with {{tool}}, reply_to: {{id}}.": "这段话进入你当前这一轮：照着调整手上的工作，不用单独回复。它带来的改变写进这一轮的结果里。只有它向你提了问题时，才用 {{tool}} 回复，reply_to: {{id}}。",
-  "An agent set on its own page keeps that setting.": "在智能体自己页面上设过的，以那里为准。"
+  "An agent set on its own page keeps that setting.": "在智能体自己页面上设过的，以那里为准。",
+  "Plan prices": "订阅价格",
+  "Monthly price (USD)": "月费（美元）",
+  "Plan name": "订阅名称",
+  "{{input}} in · {{output}} out": "输入 {{input}} · 输出 {{output}}",
+  "Catalog models": "目录中的模型",
+  "{{number}} custom": "{{number}} 个自定义",
+  "Search models": "搜索模型",
+  "No model matches": "没有匹配的模型"
 }

@@ -1080,6 +1080,7 @@
   "That session has no turn in progress, so nothing was sent. If it still needs this, send it with delivery queue.": "Cette session n’a aucun tour en cours, rien n’a donc été envoyé. Si elle en a encore besoin, envoyez-le avec delivery queue.",
   "That's it": "C’est tout",
   "The 30-day API value divided by the monthly list price": "La valeur API sur 30 jours divisée par le prix catalogue mensuel",
+  "The 30-day API value divided by the monthly price": "La valeur API sur 30 jours divisée par le prix mensuel",
   "The Antigravity CLI can't be connected.": "Impossible de connecter Antigravity CLI.",
   "The Antigravity CLI status line or Agent HUD installation record was modified externally; restore its previous configuration first.": "La ligne d’état d’Antigravity CLI ou le registre d’installation d’Agent HUD a été modifié par un autre programme ; restaurez d’abord sa configuration précédente.",
   "The Claude Code engine returned unrecognised usage data": "Le moteur Claude Code a renvoyé des données d’usage non reconnues",
@@ -1609,5 +1610,13 @@
   "Let agents decide when to steer": "Laisser les agents décider quand intervenir",
   "Agents then interrupt each other's turns without asking you, to correct work in progress.": "Les agents interrompent alors le tour en cours des autres sessions sans vous demander, pour corriger le travail.",
   "This goes into your current turn: take it into the work at hand, with no reply of its own. What it changes belongs in this turn's result. Only if it asks you something, answer with {{tool}}, reply_to: {{id}}.": "Ceci entre dans votre tour en cours : intégrez-le au travail en cours, sans réponse à part. Ce qu’il change a sa place dans le résultat de ce tour. Seulement si l’on vous pose une question, répondez avec {{tool}}, reply_to: {{id}}.",
-  "An agent set on its own page keeps that setting.": "Ce qui est réglé sur la page d’un agent prime pour cet agent."
+  "An agent set on its own page keeps that setting.": "Ce qui est réglé sur la page d’un agent prime pour cet agent.",
+  "Plan prices": "Prix des forfaits",
+  "Monthly price (USD)": "Prix mensuel (USD)",
+  "Plan name": "Nom du forfait",
+  "{{input}} in · {{output}} out": "{{input}} en entrée · {{output}} en sortie",
+  "Catalog models": "Modèles du catalogue",
+  "{{number}} custom": "{{number}} personnalisés",
+  "Search models": "Rechercher des modèles",
+  "No model matches": "Aucun modèle ne correspond"
 }

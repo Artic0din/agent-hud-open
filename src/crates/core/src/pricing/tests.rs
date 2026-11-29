@@ -420,3 +420,202 @@ fn ids_no_vendor_prices_and_gateway_routes_stay_unpriced() {
     assert!(model_for("opencode-model:gemini-4-argon#google").is_some());
     assert!(model_for("opencode-model:gemini-4-argon#google-vertex").is_none());
 }
+
+/// A call of 8K fresh input, 2K cache writes, `cache_read` cached and 1K
+/// output, at these per-million rates (input, write, read, output).
+fn listed(cache_read: u64, rates: [i128; 4]) -> (PriceTokens, i128) {
+    let tokens = PriceTokens {
+        tokens_in: 10_000,
+        cache_write: 2_000,
+        cache_read,
+        tokens_out: 1_000,
+        reasoning: 0,
+    };
+    let [input, write, read, output] = rates;
+    (
+        tokens,
+        8_000 * input + 2_000 * write + cache_read as i128 * read + 1_000 * output,
+    )
+}
+
+#[test]
+fn november_2026_models_cost_their_list_prices() {
+    for (source, model, rates) in [
+        (
+            "claude",
+            "claude-fable-5-2",
+            [8_000_000, 16_000_000, 200_000, 40_000_000],
+        ),
+        (
+            "claude",
+            "claude-fable-5-2-medium",
+            [8_000_000, 16_000_000, 200_000, 40_000_000],
+        ),
+        (
+            "claude",
+            "claude-mythos-5-2",
+            [8_000_000, 16_000_000, 200_000, 40_000_000],
+        ),
+        (
+            "codex",
+            "gpt-6.2-sol",
+            [2_000_000, 2_500_000, 100_000, 10_000_000],
+        ),
+        (
+            "devin",
+            "gpt-6-2-sol-medium",
+            [2_000_000, 2_500_000, 100_000, 10_000_000],
+        ),
+        (
+            "codex",
+            "gpt-6.2-astra",
+            [8_000_000, 10_000_000, 400_000, 40_000_000],
+        ),
+        (
+            "codex",
+            "gpt-5.6-sol",
+            [4_000_000, 5_000_000, 400_000, 20_000_000],
+        ),
+        (
+            "codex",
+            "gpt-daybreak-blue-latest",
+            [4_000_000, 5_000_000, 400_000, 20_000_000],
+        ),
+        (
+            "antigravity",
+            "gemini-4-neon",
+            [3_000_000, 3_000_000, 150_000, 15_000_000],
+        ),
+        (
+            "antigravity",
+            "gemini-4-carbon-medium",
+            [4_000_000, 4_000_000, 200_000, 20_000_000],
+        ),
+        (
+            "opencode",
+            "kimi-k3-1-pro-max",
+            [2_000_000, 2_000_000, 200_000, 10_000_000],
+        ),
+    ] {
+        let (tokens, expected) = listed(50_000, rates);
+        assert_eq!(cost(source, model, &tokens), Some(expected), "{model}");
+    }
+    // Over 272K prompt tokens, input and cache double, output is 1.5x.
+    for (model, rates) in [
+        ("gpt-6.2-sol", [4_000_000, 5_000_000, 200_000, 15_000_000]),
+        (
+            "gpt-6-2-sol-xhigh",
+            [4_000_000, 5_000_000, 200_000, 15_000_000],
+        ),
+        (
+            "gpt-6.2-astra",
+            [16_000_000, 20_000_000, 800_000, 60_000_000],
+        ),
+        (
+            "gpt-daybreak-blue",
+            [8_000_000, 10_000_000, 800_000, 30_000_000],
+        ),
+    ] {
+        let (long, expected) = listed(262_001, rates);
+        assert_eq!(cost("codex", model, &long), Some(expected), "{model}");
+    }
+    let (tokens, expected) = listed(50_000, [13_000_000, 13_000_000, 1_300_000, 68_000_000]);
+    let china = cost_at(
+        "opencode",
+        "kimi-k3-1-pro-max",
+        &tokens,
+        true,
+        Region::China,
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        (china.currency.as_str(), china.amount_pico),
+        ("CNY", expected)
+    );
+}
+
+#[test]
+fn antigravity_ids_t3_code_sends_cost_their_models_list_prices() {
+    let hydrogen = [1_500_000, 1_500_000, 75_000, 7_500_000];
+    let neon = [3_000_000, 3_000_000, 150_000, 15_000_000];
+    let carbon = [4_000_000, 4_000_000, 200_000, 20_000_000];
+    let argon = [2_000_000, 2_000_000, 100_000, 10_000_000];
+    for (model, rates) in [
+        ("gemini-4-hydrogen", hydrogen),
+        ("gemini-4-hydrogen-low", hydrogen),
+        ("gemini-4-hydrogen-xhigh", hydrogen),
+        ("gemini-4-hydrogen-tiered-high", hydrogen),
+        ("gemini-4-hydrogen-tiered-xhigh", hydrogen),
+        ("gemini-flash-worker-agy", hydrogen),
+        ("gemini-4-neon-xhigh", neon),
+        ("gemini-pro-orchestrator-neon", neon),
+        ("gemini-4-carbon-xhigh", carbon),
+        ("gemini-4-argon-xhigh", argon),
+        ("gemini-4-argon-trial", argon),
+    ] {
+        let (tokens, expected) = listed(50_000, rates);
+        assert_eq!(
+            cost("antigravity", model, &tokens),
+            Some(expected),
+            "{model}"
+        );
+        assert_eq!(
+            context_window("antigravity", model, None, None),
+            Some(1_048_576),
+            "{model}"
+        );
+    }
+    // A custom price on a canonical catalog ID also applies to its aliases,
+    // while an explicit override on the alias itself still wins.
+    let (tokens, _) = listed(50_000, hydrogen);
+    set_user_prices(user_prices_from(&serde_json::json!({
+        "customPrices": {
+            "gemini-4-hydrogen": {"currency": "USD", "input": 0.0, "output": 0.0, "cacheRead": 0.0, "cacheWrite": 0.0}
+        }
+    })));
+    assert_eq!(
+        cost("antigravity", "gemini-4-hydrogen-xhigh", &tokens),
+        Some(0)
+    );
+    assert_eq!(
+        cost("antigravity", "gemini-flash-worker-agy", &tokens),
+        Some(0)
+    );
+    set_user_prices(user_prices_from(&serde_json::json!({
+        "customPrices": {
+            "gemini-4-hydrogen": {"currency": "USD", "input": 0.0, "output": 0.0, "cacheRead": 0.0, "cacheWrite": 0.0},
+            "gemini-4-hydrogen-xhigh": {"currency": "USD", "input": 1.0, "output": 2.0, "cacheRead": 0.0, "cacheWrite": 0.0}
+        }
+    })));
+    assert_eq!(
+        cost("antigravity", "gemini-4-hydrogen-xhigh", &tokens),
+        Some(8_000 * 1_000_000 + 1_000 * 2_000_000)
+    );
+    // The canonical ID's own price wins over a dated variant of it, whatever
+    // order the overrides are held in.
+    for _ in 0..32 {
+        set_user_prices(user_prices_from(&serde_json::json!({
+            "customPrices": {
+                "gemini-4-hydrogen": {"currency": "USD", "input": 0.0, "output": 0.0, "cacheRead": 0.0, "cacheWrite": 0.0},
+                "gemini-4-hydrogen-20261101": {"currency": "USD", "input": 1.0, "output": 2.0, "cacheRead": 0.0, "cacheWrite": 0.0}
+            }
+        })));
+        assert_eq!(
+            cost("antigravity", "gemini-4-hydrogen-xhigh", &tokens),
+            Some(0)
+        );
+        // With no price on the ID itself, its newest dated variant's applies.
+        set_user_prices(user_prices_from(&serde_json::json!({
+            "customPrices": {
+                "gemini-4-hydrogen-20261101": {"currency": "USD", "input": 1.0, "output": 2.0, "cacheRead": 0.0, "cacheWrite": 0.0},
+                "gemini-4-hydrogen-2026-11-02": {"currency": "USD", "input": 0.0, "output": 0.0, "cacheRead": 0.0, "cacheWrite": 0.0}
+            }
+        })));
+        assert_eq!(
+            cost("antigravity", "gemini-flash-worker-agy", &tokens),
+            Some(0)
+        );
+    }
+    set_user_prices(UserPrices::default());
+}

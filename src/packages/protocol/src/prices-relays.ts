@@ -8,6 +8,12 @@ export interface CustomPrice {
   cacheRead: number | null;
   cacheWrite: number | null;
 }
+/** The owner's monthly price for an account, in place of its tier's list
+ * price; `name` names the plan when given. */
+export interface CustomPlanPrice {
+  monthlyUSD: number;
+  name?: string | null;
+}
 /** One model used in the last 30 days, on the price page. */
 export interface PriceRow {
   id: string;
@@ -30,12 +36,24 @@ export interface PriceRow {
   } | null;
   custom: CustomPrice | null;
 }
+/** A model the price catalog lists, used or not, on the price page. */
+export interface CatalogPriceRow {
+  id: string;
+  vendor: string;
+  /** The catalog's id for the model: the key of its custom price. */
+  model: string;
+  name: string;
+  price: PriceRow["price"];
+  custom: CustomPrice | null;
+}
 /** From Core (`price_list`): the price page. */
 export interface PriceList {
   kind: "prices";
   models: PriceRow[];
   relays: { host: string; multiplier: number | null; listed: boolean }[];
   localHosts: { host: string; kind: "model" | "gateway" | null }[];
+  /** Every catalog model, by vendor then id. */
+  catalog?: CatalogPriceRow[];
 }
 /** A relay, one per address: found in Claude Code's settings env or Codex's providers, or added by hand. */
 export interface RelaySource {

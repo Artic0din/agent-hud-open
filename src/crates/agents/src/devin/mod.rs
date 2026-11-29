@@ -4,6 +4,7 @@
 //! they are one agent whose sessions say which client drives them.
 pub mod account;
 mod hooks;
+pub mod plans;
 pub mod process;
 pub mod transcript;
 

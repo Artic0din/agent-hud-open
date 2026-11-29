@@ -13,7 +13,7 @@ pub mod transcript;
 
 use crate::Discovery;
 use crate::{Agent, Carries, Channel, PerOs, Support};
-use crate::{Location, Source};
+use crate::{Base, Location, Profiles, Source};
 
 /// Antigravity's running language server, found and called on loopback: its
 /// quota, and the permission requests it waits on. Platform runs it in
@@ -40,7 +40,20 @@ pub static ACCOUNT_SERVICE: Channel = Channel {
     },
 };
 
-static SOURCES: [Source; 5] = [
+/// T3 Code runs Antigravity with a folder of its own per provider instance,
+/// `~/.t3/userdata/providers/antigravity/<hash>`, holding `path`.
+const fn t3_code(path: &'static str) -> Location {
+    Location {
+        base: Base::Home,
+        env: &["T3CODE_HOME"],
+        folders: &[".t3"],
+        profiles: Some(Profiles::OnlyInside("userdata/providers/antigravity")),
+        path,
+        not_if: None,
+    }
+}
+
+static SOURCES: [Source; 7] = [
     Source {
         reads_as: "antigravity",
         location: Location::home(&["GEMINI_CLI_HOME"], &[".gemini"], "antigravity-cli"),
@@ -69,12 +82,22 @@ static SOURCES: [Source; 5] = [
         reads_as: "antigravity",
         location: Location::home(&["GEMINI_CLI_HOME"], &[".gemini"], "antigravity-ide"),
     },
+    Source {
+        reads_as: "antigravity",
+        location: t3_code("antigravity-acp"),
+    },
+    Source {
+        reads_as: "antigravity",
+        location: t3_code("antigravity-cli"),
+    },
 ];
 static DISCOVERY: Discovery = Discovery {
     storage: &[
         Location::home(&["GEMINI_CLI_HOME"], &[".gemini"], "antigravity"),
         Location::home(&["GEMINI_CLI_HOME"], &[".gemini"], "antigravity-cli"),
         Location::home(&["GEMINI_CLI_HOME"], &[".gemini"], "antigravity-ide"),
+        t3_code("antigravity-acp"),
+        t3_code("antigravity-cli"),
     ],
     settings: &[Location::home(
         &["GEMINI_CLI_HOME"],
@@ -100,6 +123,10 @@ static DISCOVERY: Discovery = Discovery {
             "antigravity-ide/conversations",
         ),
         Location::home(&["GEMINI_CLI_HOME"], &[".gemini"], "antigravity-ide/brain"),
+        t3_code("antigravity-acp/conversations"),
+        t3_code("antigravity-acp/brain"),
+        t3_code("antigravity-cli/conversations"),
+        t3_code("antigravity-cli/brain"),
     ],
     commands: &["agy", "antigravity"],
     apps: &["Antigravity", "Antigravity IDE"],
@@ -108,14 +135,14 @@ static DISCOVERY: Discovery = Discovery {
 };
 
 /// An Antigravity session opens on its conversation in the app, with its
-/// folder; its CLI has no conversation to open.
+/// folder; its CLI and T3 Code's ACP sessions have none there to open.
 fn conversation_target(
     id: &str,
     cwd: Option<&str>,
     client: Option<&str>,
 ) -> Option<serde_json::Value> {
     let id = id.strip_prefix("antigravity:")?;
-    (client != Some("CLI"))
+    (!matches!(client, Some("CLI" | "ACP")))
         .then(|| serde_json::json!({"kind":"antigravity-conversation","id":id,"cwd":cwd}))
 }
 
@@ -145,5 +172,13 @@ mod tests {
             assert!(LOCAL_SERVICE.runs_on(os), "{os:?}");
             assert_ne!(LOCAL_SERVICE.support.on(os).label(), "unsupported");
         }
+    }
+
+    #[test]
+    fn cli_and_t3_code_sessions_open_nowhere() {
+        let open = |client| conversation_target("antigravity:c1", Some("/w"), client);
+        assert!(open(Some("CLI")).is_none());
+        assert!(open(Some("ACP")).is_none());
+        assert_eq!(open(Some("Desktop")).unwrap()["id"], "c1");
     }
 }

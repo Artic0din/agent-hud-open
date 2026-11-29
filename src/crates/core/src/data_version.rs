@@ -51,6 +51,28 @@ pub(crate) fn record(db: &Connection, version: &str) -> rusqlite::Result<()> {
     .map(|_| ())
 }
 
+/// The catalog date (`pricing::checked_on`) under which saved log list costs
+/// were priced; None before it was tracked.
+pub(crate) fn pricing_checked_on(db: &Connection) -> Option<String> {
+    db.query_row(
+        "SELECT value FROM ingestion_meta WHERE key='pricing_checked_on'",
+        [],
+        |row| row.get(0),
+    )
+    .optional()
+    .ok()
+    .flatten()
+}
+
+pub(crate) fn record_pricing_checked_on(db: &Connection, checked_on: &str) -> rusqlite::Result<()> {
+    db.execute(
+        "INSERT INTO ingestion_meta(key,value) VALUES('pricing_checked_on',?1)
+         ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        [checked_on],
+    )
+    .map(|_| ())
+}
+
 impl AgentHudCore {
     /// After a collection pass: once a pass has listed every log since launch
     /// and none waits to be read (a log pausing after a failed read does not

@@ -1,7 +1,8 @@
 //! ChatGPT's tiers that Codex spends (chatgpt.com/pricing, checked as of
 //! `plans::CHECKED`). The reader reports the plan type its limits name:
-//! `plus`, `prolite` for Pro 10x (Pro 100) and `pro` for Pro 20x (Pro 200),
-//! among others. Business, Team, Enterprise and Edu are priced per seat.
+//! `plus`, `prolite` for Pro 10x (Pro 100), `pro` for Pro 20x (Pro 200)
+//! and `pro500` for Pro 500, among others. Business, Team, Enterprise and
+//! Edu are priced per seat.
 use crate::plans::{Catalog, Plan};
 
 pub static CATALOG: Catalog = Catalog {
@@ -32,6 +33,14 @@ pub static CATALOG: Catalog = Catalog {
             multiple: Some(20.0),
             short_multiple: None,
             spellings: &["pro", "pro20x"],
+        },
+        Plan {
+            id: "codex.pro500",
+            name: "Pro 500",
+            monthly_usd: 500.0,
+            multiple: None,
+            short_multiple: None,
+            spellings: &["pro500"],
         },
     ],
 };

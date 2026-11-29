@@ -15,6 +15,7 @@ use rusqlite::params;
 use std::collections::BTreeSet;
 
 mod advice;
+pub(crate) mod custom;
 
 use advice::advise;
 
@@ -122,6 +123,11 @@ impl AgentHudCore {
             let plan = account["plan"]
                 .as_str()
                 .and_then(|reported| tier(provider, reported));
+            let custom = custom::price(&self.settings, account["id"].as_str().unwrap_or_default());
+            let monthly_usd = custom
+                .as_ref()
+                .map(|custom| custom.monthly_usd)
+                .or(plan.map(|plan| plan.monthly_usd));
             let sources = agent_hud_agents::account_provider(provider)
                 .map(|reader| reader.sources())
                 .unwrap_or_default();
@@ -181,8 +187,8 @@ impl AgentHudCore {
                         || from > since + DAY_MS
                         || spent.unpriced_tokens > 0
                         || spent.costs.keys().any(|currency| currency != "USD");
-                    if let (Some(plan), Some(usd)) = (plan, usd) {
-                        ratio = json!(usd as f64 / 1e12 / plan.monthly_usd);
+                    if let (Some(monthly_usd), Some(usd)) = (monthly_usd, usd) {
+                        ratio = json!(usd as f64 / 1e12 / monthly_usd);
                     }
                     value = json!({"from":iso(from),"tokens":spent.tokens,
                         "amounts":spent.costs.iter().map(|(currency,pico)|(currency.clone(),*pico as f64/1e12)).collect::<BTreeMap<_,_>>(),
@@ -192,8 +198,9 @@ impl AgentHudCore {
             } else {
                 Some(tr!("Usage is still loading"))
             };
+            // Advice weighs list prices, which an owner's price replaces.
             let advice = match plan {
-                Some(plan) if plan.multiple.is_some() => {
+                Some(plan) if custom.is_none() && plan.multiple.is_some() => {
                     let mut windows = Vec::new();
                     for row in self.accounts.quotas.iter().filter(|row| {
                         row["accountId"] == account["id"]
@@ -221,13 +228,17 @@ impl AgentHudCore {
                 _ => None,
             };
             let heading = self.account_heading(account);
+            let shown_plan = match &custom {
+                Some(custom) => custom.plan(provider, plan, heading["planLabel"].as_str()),
+                None => json!(plan.map(plan_json)),
+            };
             let models = models
                 .iter()
                 .map(|(id, tokens)| json!({"id":id,"name":consumer_name(id),"tokens":tokens}))
                 .collect::<Vec<_>>();
             rows.push(
                 json!({"id":account["id"],"provider":provider,"providerName":vendor_name(provider),"models":models,"name":heading["name"],
-                "planLabel":heading["planLabel"],"plan":plan.map(plan_json),"value":value,
+                "planLabel":heading["planLabel"],"plan":shown_plan,"custom":custom.as_ref().map(custom::Price::json),"value":value,
                 "ratio":ratio,"partial":partial,"unavailable":unavailable,"advice":advice}),
             );
         }
