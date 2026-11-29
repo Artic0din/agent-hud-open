@@ -134,3 +134,30 @@ fn a_cycle_read_long_before_its_end_hides_its_peak() {
     );
     assert!(cycles.iter().all(|cycle| cycle.same_plan));
 }
+
+#[test]
+fn november_2026_tiers_are_matched_and_priced() {
+    use agent_hud_agents::{cursor, devin};
+    let grok = grok::plans::CATALOG.provider;
+    for (provider, reported, id, usd) in [
+        (devin::plans::CATALOG.provider, "Pro", "devin.pro", 20.0),
+        (devin::plans::CATALOG.provider, "Max", "devin.max", 200.0),
+        (CODEX, "pro500", "codex.pro500", 500.0),
+        (
+            cursor::plans::CATALOG.provider,
+            "super",
+            "cursor.super",
+            100.0,
+        ),
+        (grok, "Super", "grok.super", 100.0),
+        (grok, "Ultra", "grok.ultra", 200.0),
+        (grok, "Premium", "grok.premium", 30.0),
+    ] {
+        let plan = tier(provider, reported).unwrap_or_else(|| panic!("{reported}"));
+        assert_eq!(
+            (plan.id, plan.monthly_usd),
+            (id, usd),
+            "{provider} {reported}"
+        );
+    }
+}

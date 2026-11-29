@@ -10,7 +10,7 @@
 //! yearly billing, regional prices and taxes all differ.
 
 /// When the prices were last checked against the vendors' pricing pages.
-pub const CHECKED: &str = "2026-11-03";
+pub const CHECKED: &str = "2026-11-29";
 
 /// One tier with a published monthly price.
 pub struct Plan {
@@ -55,6 +55,7 @@ static CATALOGS: &[&Catalog] = &[
     &crate::claude::plans::CATALOG,
     &crate::codex::plans::CATALOG,
     &crate::cursor::plans::CATALOG,
+    &crate::devin::plans::CATALOG,
     &crate::copilot::plans::CATALOG,
     &crate::grok::plans::CATALOG,
 ];
