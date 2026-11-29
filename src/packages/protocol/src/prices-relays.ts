@@ -8,6 +8,12 @@ export interface CustomPrice {
   cacheRead: number | null;
   cacheWrite: number | null;
 }
+/** The owner's monthly price for an account, in place of its tier's list
+ * price; `name` names the plan when given. */
+export interface CustomPlanPrice {
+  monthlyUSD: number;
+  name?: string | null;
+}
 /** One model used in the last 30 days, on the price page. */
 export interface PriceRow {
   id: string;

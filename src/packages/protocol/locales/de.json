@@ -1071,6 +1071,7 @@
   "That session has no turn in progress, so nothing was sent. If it still needs this, send it with delivery queue.": "Diese Sitzung hat keinen laufenden Turn, daher wurde nichts gesendet. Wenn sie es noch braucht, senden Sie es mit delivery queue.",
   "That's it": "Das war’s",
   "The 30-day API value divided by the monthly list price": "Der API-Wert von 30 Tagen geteilt durch den monatlichen Listenpreis",
+  "The 30-day API value divided by the monthly price": "Der 30-Tage-API-Wert geteilt durch den Monatspreis",
   "The Antigravity CLI can't be connected.": "Die Antigravity CLI kann nicht verbunden werden.",
   "The Antigravity CLI status line or Agent HUD installation record was modified externally; restore its previous configuration first.": "Die Statuszeile der Antigravity CLI oder der Installationseintrag von Agent HUD wurde extern geändert; stellen Sie zuerst die vorherige Konfiguration wieder her.",
   "The Claude Code engine returned unrecognised usage data": "Die Claude Code-Engine hat unbekannte Nutzungsdaten zurückgegeben",
@@ -1577,5 +1578,8 @@
   "Let agents decide when to steer": "Agenten entscheiden lassen, wann sie eingreifen",
   "Agents then interrupt each other's turns without asking you, to correct work in progress.": "Agenten unterbrechen dann ohne Rückfrage den laufenden Turn anderer Sitzungen, um die Arbeit zu korrigieren.",
   "This goes into your current turn: take it into the work at hand, with no reply of its own. What it changes belongs in this turn's result. Only if it asks you something, answer with {{tool}}, reply_to: {{id}}.": "Dies geht in Ihren laufenden Turn: Übernehmen Sie es in die aktuelle Arbeit, ohne eigene Antwort. Was sich dadurch ändert, gehört in das Ergebnis dieses Turns. Nur wenn Sie etwas gefragt werden, antworten Sie mit {{tool}}, reply_to: {{id}}.",
-  "An agent set on its own page keeps that setting.": "Was auf der Seite eines Agenten eingestellt ist, gilt für diesen Agenten."
+  "An agent set on its own page keeps that setting.": "Was auf der Seite eines Agenten eingestellt ist, gilt für diesen Agenten.",
+  "Plan prices": "Tarifpreise",
+  "Monthly price (USD)": "Monatspreis (USD)",
+  "Plan name": "Tarifname"
 }

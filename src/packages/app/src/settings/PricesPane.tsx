@@ -6,7 +6,11 @@ import {
   snapshotLanguage,
   tokensShort,
 } from "@agent-hud/ui/format";
-import type { PriceList, PriceRow } from "@agent-hud/protocol";
+import type {
+  PlanValueResponse,
+  PriceList,
+  PriceRow,
+} from "@agent-hud/protocol";
 import {
   Collapsible,
   Notice,
@@ -20,6 +24,7 @@ import {
 import { LinkButton, Segments } from "./SettingsControls";
 import { MultiplierInput, PriceEditor } from "./PriceFields";
 import { usePending } from "./use-pending";
+import { PlanPricesSection } from "./PlanPricesSection";
 
 /**
  * The price page: every model used in the last 30 days, folded under the
@@ -27,29 +32,37 @@ import { usePending } from "./use-pending";
  * comes from (the vendor's list, a relay's own list, a multiplier, the
  * owner's price, or free on this computer). A group opens by itself when it
  * has a model nothing prices. Under them, the fallbacks: each relay's
- * multiplier and what each local address is.
+ * multiplier and what each local address is. Above them, each signed-in
+ * account's monthly plan price.
  */
 export function PricesPane({ snapshot, action }: SettingsPaneProps) {
   const t = useT();
   const language = snapshotLanguage(snapshot);
   const [list, setList] = useState<PriceList | null>(null);
+  const [plans, setPlans] = useState<PlanValueResponse | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const { pending, error, setError, run } = usePending();
-  const load = useCallback(
-    () =>
+  const load = useCallback(() => {
+    const failed = (failure: unknown) =>
+      setError(failure instanceof Error ? failure.message : String(failure));
+    return Promise.all([
       action("price_list")
         .then((answer) => setList(answer as PriceList))
-        .catch((failure: unknown) =>
-          setError(
-            failure instanceof Error ? failure.message : String(failure),
-          ),
-        ),
-    [action],
-  );
-  // Read again when the ledger changes, so the 30-day token counts stay live.
+        .catch(failed),
+      action("plan_value")
+        .then((answer) => setPlans(answer as PlanValueResponse))
+        .catch(failed),
+    ]);
+  }, [action, setError]);
+  const accountsKey = (snapshot.accounts ?? [])
+    .map(
+      (account) => `${account.id}:${account.plan ?? ""}:${account.label ?? ""}`,
+    )
+    .join(",");
+  // Read again when the ledger or signed-in accounts change.
   useEffect(() => {
     void load();
-  }, [load, snapshot.statisticsRevision]);
+  }, [load, snapshot.statisticsRevision, accountsKey]);
   const save = (key: string, value: unknown) =>
     run(async () => {
       await action("set_setting", { key, value });
@@ -122,6 +135,16 @@ export function PricesPane({ snapshot, action }: SettingsPaneProps) {
   return (
     <Page>
       {error && <Notice tone="error">{error}</Notice>}
+      {plans && plans.accounts.length > 0 && (
+        <PlanPricesSection
+          accounts={plans.accounts}
+          prices={snapshot.settings.customPlanPrices ?? {}}
+          pending={pending}
+          language={language}
+          t={t}
+          onSave={(next) => save("customPlanPrices", next)}
+        />
+      )}
       {list === null && !error && (
         <Section>
           <Row muted title={t("Reading prices…")} />

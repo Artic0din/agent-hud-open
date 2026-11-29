@@ -1062,6 +1062,7 @@
   "That session has no turn in progress, so nothing was sent. If it still needs this, send it with delivery queue.": "那個工作階段沒有正在進行的一輪，所以什麼都沒有送出。如果它仍然需要這則訊息，改用 delivery queue 傳送。",
   "That's it": "就是這樣",
   "The 30-day API value divided by the monthly list price": "近 30 天 API 價值除以每月定價",
+  "The 30-day API value divided by the monthly price": "30 天 API 價值除以月付價格",
   "The Antigravity CLI can't be connected.": "無法連線 Antigravity CLI。",
   "The Antigravity CLI status line or Agent HUD installation record was modified externally; restore its previous configuration first.": "Antigravity CLI 的狀態列或 Agent HUD 安裝記錄已被其他程式修改，請先恢復原有設定。",
   "The Claude Code engine returned unrecognised usage data": "Claude Code 引擎傳回了無法辨識的額度資料",
@@ -1545,5 +1546,8 @@
   "Let agents decide when to steer": "讓 Agent 自己決定何時插話",
   "Agents then interrupt each other's turns without asking you, to correct work in progress.": "開啟後，Agent 會不經詢問打斷其他會話正在進行的這一輪，用來糾正手上的工作。",
   "This goes into your current turn: take it into the work at hand, with no reply of its own. What it changes belongs in this turn's result. Only if it asks you something, answer with {{tool}}, reply_to: {{id}}.": "這段話進入你目前這一輪：照著調整手上的工作，不用單獨回覆。它帶來的改變寫進這一輪的結果裡。只有它向你提了問題時，才用 {{tool}} 回覆，reply_to: {{id}}。",
-  "An agent set on its own page keeps that setting.": "在 Agent 自己頁面上設過的，以那裡為準。"
+  "An agent set on its own page keeps that setting.": "在 Agent 自己頁面上設過的，以那裡為準。",
+  "Plan prices": "方案價格",
+  "Monthly price (USD)": "月費（美元）",
+  "Plan name": "方案名稱"
 }

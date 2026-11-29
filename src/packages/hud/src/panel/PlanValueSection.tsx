@@ -114,9 +114,13 @@ export function PlanValueSection({
               </span>
               <span style={{ flex: 1 }} />
               <span
-                title={t(
-                  "The 30-day API value divided by the monthly list price",
-                )}
+                title={
+                  account.custom
+                    ? t("The 30-day API value divided by the monthly price")
+                    : t(
+                        "The 30-day API value divided by the monthly list price",
+                      )
+                }
                 style={{ ...tabular, fontWeight: 600, color: colors.text }}
               >
                 {ratioText(account, t)}

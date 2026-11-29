@@ -17,11 +17,11 @@ impl super::Reads {
 }
 
 impl AgentHudCore {
-    /// Whether logs are still waiting to be read: while indexing, the
-    /// collector reads again every 2 s (agent-hud-native-open
+    /// Whether logs are still waiting to be read or repriced: while indexing,
+    /// the collector reads again every 2 s (agent-hud-native-open
     /// UsageRefresh.indexingInterval).
     pub fn indexing(&self) -> bool {
-        self.waiting_reads() > 0
+        self.waiting_reads() > 0 || self.has_unpriced_logs()
     }
 
     /// Logs still to be read, leaving out those pausing after a failed read,

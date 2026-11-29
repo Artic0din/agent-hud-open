@@ -1080,6 +1080,7 @@
   "That session has no turn in progress, so nothing was sent. If it still needs this, send it with delivery queue.": "Essa sessão não tem nenhum turno em andamento, então nada foi enviado. Se ela ainda precisar disso, envie com delivery queue.",
   "That's it": "É isso",
   "The 30-day API value divided by the monthly list price": "O valor de API em 30 dias dividido pelo preço mensal de tabela",
+  "The 30-day API value divided by the monthly price": "O valor de API de 30 dias dividido pelo preço mensal",
   "The Antigravity CLI can't be connected.": "Não é possível conectar o Antigravity CLI.",
   "The Antigravity CLI status line or Agent HUD installation record was modified externally; restore its previous configuration first.": "A linha de status do Antigravity CLI ou o registro de instalação do Agent HUD foi modificado externamente; restaure a configuração anterior primeiro.",
   "The Claude Code engine returned unrecognised usage data": "O mecanismo do Claude Code retornou dados de uso não reconhecidos",
@@ -1609,5 +1610,8 @@
   "Let agents decide when to steer": "Deixar os agentes decidirem quando intervir",
   "Agents then interrupt each other's turns without asking you, to correct work in progress.": "Os agentes passam a interromper o turno em andamento de outras sessões sem perguntar a você, para corrigir o trabalho.",
   "This goes into your current turn: take it into the work at hand, with no reply of its own. What it changes belongs in this turn's result. Only if it asks you something, answer with {{tool}}, reply_to: {{id}}.": "Isto entra no seu turno em andamento: incorpore ao trabalho atual, sem uma resposta à parte. O que mudar vai no resultado deste turno. Somente se perguntarem algo, responda com {{tool}}, reply_to: {{id}}.",
-  "An agent set on its own page keeps that setting.": "O que for ajustado na página de um agente vale para esse agente."
+  "An agent set on its own page keeps that setting.": "O que for ajustado na página de um agente vale para esse agente.",
+  "Plan prices": "Preços dos planos",
+  "Monthly price (USD)": "Preço mensal (USD)",
+  "Plan name": "Nome do plano"
 }
