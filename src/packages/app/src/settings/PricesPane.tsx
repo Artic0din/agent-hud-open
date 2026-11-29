@@ -49,6 +49,7 @@ export function PricesPane({ snapshot, action }: SettingsPaneProps) {
     const current = ++generation.current;
     const latest = () => current === generation.current;
     const failed = (failure: unknown) =>
+      latest() &&
       setError(failure instanceof Error ? failure.message : String(failure));
     return Promise.all([
       action("price_list")

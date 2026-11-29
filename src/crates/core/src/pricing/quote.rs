@@ -65,7 +65,8 @@ pub(super) fn quote(consumer: &str, region: Region) -> Option<(Origin, Quote)> {
                                 listed.split_once('#').map(|(_, route)| route) == route
                                     && normalized_model_name(listed).as_deref() == Some(target)
                             })
-                            .max_by(|(a, _), (b, _)| a.cmp(b))
+                            // Without dashes, compact and dashed dates sort by date.
+                            .max_by_key(|(listed, _)| (listed.replace('-', ""), listed.as_str()))
                             .map(|(_, price)| price.clone())
                     })
                 };
