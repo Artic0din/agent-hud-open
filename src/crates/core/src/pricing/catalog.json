@@ -1,8 +1,42 @@
 {
-  "checkedOn": "2026-10-26",
+  "checkedOn": "2026-11-29",
   "rateUnit": "pico-currency-per-token",
   "source": "AgentHUDCore/Models/Catalog/ModelPriceList.swift",
   "models": {
+    "claude-fable-5-2": {
+      "vendor": "Anthropic",
+      "prices": {
+        "international": {
+          "rates": {
+            "input": 8000000,
+            "cacheWrite": 16000000,
+            "cacheRead": 200000,
+            "output": 40000000
+          },
+          "tiers": []
+        }
+      },
+      "global": true,
+      "contextWindow": 1000000,
+      "peakHours": false
+    },
+    "claude-mythos-5-2": {
+      "vendor": "Anthropic",
+      "prices": {
+        "international": {
+          "rates": {
+            "input": 8000000,
+            "cacheWrite": 16000000,
+            "cacheRead": 200000,
+            "output": 40000000
+          },
+          "tiers": []
+        }
+      },
+      "global": true,
+      "contextWindow": 1000000,
+      "peakHours": false
+    },
     "claude-fable-5-1": {
       "vendor": "Anthropic",
       "prices": {
@@ -387,6 +421,60 @@
       "contextWindow": 200000,
       "peakHours": false
     },
+    "gpt-6.2-sol": {
+      "vendor": "OpenAI",
+      "prices": {
+        "international": {
+          "rates": {
+            "input": 2000000,
+            "cacheWrite": 2500000,
+            "cacheRead": 100000,
+            "output": 10000000
+          },
+          "tiers": [
+            {
+              "from": 272001,
+              "rates": {
+                "input": 4000000,
+                "cacheWrite": 5000000,
+                "cacheRead": 200000,
+                "output": 15000000
+              }
+            }
+          ]
+        }
+      },
+      "global": true,
+      "contextWindow": null,
+      "peakHours": false
+    },
+    "gpt-6.2-astra": {
+      "vendor": "OpenAI",
+      "prices": {
+        "international": {
+          "rates": {
+            "input": 8000000,
+            "cacheWrite": 10000000,
+            "cacheRead": 400000,
+            "output": 40000000
+          },
+          "tiers": [
+            {
+              "from": 272001,
+              "rates": {
+                "input": 16000000,
+                "cacheWrite": 20000000,
+                "cacheRead": 800000,
+                "output": 60000000
+              }
+            }
+          ]
+        }
+      },
+      "global": true,
+      "contextWindow": null,
+      "peakHours": false
+    },
     "gpt-6-astra": {
       "vendor": "OpenAI",
       "prices": {
@@ -527,26 +615,26 @@
       "prices": {
         "international": {
           "rates": {
-            "input": 5000000,
-            "cacheWrite": 6250000,
-            "cacheRead": 500000,
-            "output": 30000000
+            "input": 4000000,
+            "cacheWrite": 5000000,
+            "cacheRead": 400000,
+            "output": 20000000
           },
           "tiers": [
             {
               "from": 272001,
               "rates": {
-                "input": 10000000,
-                "cacheWrite": 12500000,
-                "cacheRead": 1000000,
-                "output": 45000000
+                "input": 8000000,
+                "cacheWrite": 10000000,
+                "cacheRead": 800000,
+                "output": 30000000
               }
             }
           ]
         }
       },
       "global": true,
-      "contextWindow": null,
+      "contextWindow": 1050000,
       "peakHours": false
     },
     "gpt-5.6-terra": {
@@ -1251,6 +1339,40 @@
       "contextWindow": 256000,
       "peakHours": false
     },
+    "gemini-4-neon": {
+      "vendor": "Google",
+      "prices": {
+        "international": {
+          "rates": {
+            "input": 3000000,
+            "cacheWrite": 3000000,
+            "cacheRead": 150000,
+            "output": 15000000
+          },
+          "tiers": []
+        }
+      },
+      "global": true,
+      "contextWindow": 1048576,
+      "peakHours": false
+    },
+    "gemini-4-carbon": {
+      "vendor": "Google",
+      "prices": {
+        "international": {
+          "rates": {
+            "input": 4000000,
+            "cacheWrite": 4000000,
+            "cacheRead": 200000,
+            "output": 20000000
+          },
+          "tiers": []
+        }
+      },
+      "global": true,
+      "contextWindow": 1048576,
+      "peakHours": false
+    },
     "gemini-4-argon": {
       "vendor": "Google",
       "prices": {
@@ -1815,6 +1937,32 @@
       },
       "global": false,
       "contextWindow": 128000,
+      "peakHours": false
+    },
+    "kimi-k3.1-pro": {
+      "vendor": "Moonshot",
+      "prices": {
+        "international": {
+          "rates": {
+            "input": 2000000,
+            "cacheWrite": 2000000,
+            "cacheRead": 200000,
+            "output": 10000000
+          },
+          "tiers": []
+        },
+        "china": {
+          "rates": {
+            "input": 13000000,
+            "cacheWrite": 13000000,
+            "cacheRead": 1300000,
+            "output": 68000000
+          },
+          "tiers": []
+        }
+      },
+      "global": false,
+      "contextWindow": 1048576,
       "peakHours": false
     },
     "kimi-k3": {
@@ -2849,7 +2997,34 @@
     "gemini-4-argon-high": "gemini-4-argon",
     "gemini-3.8-flash-low": "gemini-3.8-flash",
     "gemini-3.8-flash-medium": "gemini-3.8-flash",
-    "gemini-3.8-flash-high": "gemini-3.8-flash"
+    "gemini-3.8-flash-high": "gemini-3.8-flash",
+    "claude-fable-5-2-low": "claude-fable-5-2",
+    "claude-fable-5-2-medium": "claude-fable-5-2",
+    "claude-fable-5-2-high": "claude-fable-5-2",
+    "claude-fable-5-2-max": "claude-fable-5-2",
+    "gpt-6-2-sol": "gpt-6.2-sol",
+    "gpt-6-2-sol-low": "gpt-6.2-sol",
+    "gpt-6-2-sol-medium": "gpt-6.2-sol",
+    "gpt-6-2-sol-high": "gpt-6.2-sol",
+    "gpt-6-2-sol-xhigh": "gpt-6.2-sol",
+    "gpt-6-2-sol-max": "gpt-6.2-sol",
+    "gpt-6-2-astra": "gpt-6.2-astra",
+    "gpt-6-2-astra-low": "gpt-6.2-astra",
+    "gpt-6-2-astra-medium": "gpt-6.2-astra",
+    "gpt-6-2-astra-high": "gpt-6.2-astra",
+    "gpt-6-2-astra-xhigh": "gpt-6.2-astra",
+    "gpt-6-2-astra-max": "gpt-6.2-astra",
+    "gpt-daybreak-blue-latest": "gpt-5.6-sol",
+    "gemini-4-neon-low": "gemini-4-neon",
+    "gemini-4-neon-medium": "gemini-4-neon",
+    "gemini-4-neon-high": "gemini-4-neon",
+    "gemini-4-carbon-low": "gemini-4-carbon",
+    "gemini-4-carbon-medium": "gemini-4-carbon",
+    "gemini-4-carbon-high": "gemini-4-carbon",
+    "kimi-k3-1-pro": "kimi-k3.1-pro",
+    "kimi-k3-1-pro-max": "kimi-k3.1-pro",
+    "kimi-k3.1-pro-max": "kimi-k3.1-pro",
+    "gpt-daybreak-blue": "gpt-5.6-sol"
   },
   "vendorServices": {
     "anthropic": "Anthropic",
