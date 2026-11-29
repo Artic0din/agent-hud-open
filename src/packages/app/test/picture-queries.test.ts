@@ -44,4 +44,18 @@ test("the quota history and the plan value are named while loading and drawn wit
     accounts: [{ id: "claude:a", name: "a@example.com" }],
   }) as { accounts: { name: string }[] };
   assert.equal(value.accounts[0].name, "Account 1");
+  const custom = maskedAnswer("plan_value", {
+    accounts: [
+      {
+        id: "claude:a",
+        name: "a@example.com",
+        custom: { monthlyUSD: 40, name: "Acme team seat" },
+        plan: { id: "max5x", name: "Acme team seat", monthlyUSD: 40 },
+      },
+    ],
+  }) as {
+    accounts: { custom: { name: unknown }; plan: { name: string } }[];
+  };
+  assert.equal(custom.accounts[0].custom.name, null);
+  assert.equal(custom.accounts[0].plan.name, "Custom");
 });

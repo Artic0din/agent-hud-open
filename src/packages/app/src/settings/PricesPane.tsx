@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { AgentLogo } from "./AgentLogo";
 import { useT } from "@agent-hud/ui/format-context";
 import {
@@ -43,15 +43,19 @@ export function PricesPane({ snapshot, action }: SettingsPaneProps) {
   const [plans, setPlans] = useState<PlanValueResponse | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const { pending, error, setError, run } = usePending();
+  // Only the newest read may fill the page: an older one can finish last.
+  const generation = useRef(0);
   const load = useCallback(() => {
+    const current = ++generation.current;
+    const latest = () => current === generation.current;
     const failed = (failure: unknown) =>
       setError(failure instanceof Error ? failure.message : String(failure));
     return Promise.all([
       action("price_list")
-        .then((answer) => setList(answer as PriceList))
+        .then((answer) => latest() && setList(answer as PriceList))
         .catch(failed),
       action("plan_value")
-        .then((answer) => setPlans(answer as PlanValueResponse))
+        .then((answer) => latest() && setPlans(answer as PlanValueResponse))
         .catch(failed),
     ]);
   }, [action, setError]);

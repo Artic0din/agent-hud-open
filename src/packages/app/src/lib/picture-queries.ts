@@ -62,6 +62,13 @@ export function maskedAnswer(method: PanelQuery, value: unknown): unknown {
       accounts: response.accounts.map((account, index) => ({
         ...account,
         name: `Account ${index + 1}`,
+        // The owner's own plan name is free text, so it may name them.
+        ...(account.custom?.name
+          ? {
+              custom: { ...account.custom, name: null },
+              plan: account.plan && { ...account.plan, name: "Custom" },
+            }
+          : {}),
       })),
     };
   }

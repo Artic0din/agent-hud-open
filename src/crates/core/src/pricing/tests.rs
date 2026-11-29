@@ -605,6 +605,17 @@ fn antigravity_ids_t3_code_sends_cost_their_models_list_prices() {
             cost("antigravity", "gemini-4-hydrogen-xhigh", &tokens),
             Some(0)
         );
+        // With no price on the ID itself, its newest dated variant's applies.
+        set_user_prices(user_prices_from(&serde_json::json!({
+            "customPrices": {
+                "gemini-4-hydrogen-20261101": {"currency": "USD", "input": 1.0, "output": 2.0, "cacheRead": 0.0, "cacheWrite": 0.0},
+                "gemini-4-hydrogen-20261102": {"currency": "USD", "input": 0.0, "output": 0.0, "cacheRead": 0.0, "cacheWrite": 0.0}
+            }
+        })));
+        assert_eq!(
+            cost("antigravity", "gemini-flash-worker-agy", &tokens),
+            Some(0)
+        );
     }
     set_user_prices(UserPrices::default());
 }

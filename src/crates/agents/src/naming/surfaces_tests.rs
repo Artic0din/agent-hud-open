@@ -60,6 +60,7 @@ fn each_client_names_its_category() {
     assert_eq!(named("codex", Some("Desktop"), None), "desktop:codex");
     assert_eq!(named("codex", Some("CLI"), None), "cli:others");
     assert_eq!(named("codex", Some("CLI · exec"), None), "sdk:others");
+    assert_eq!(named("antigravity", Some("ACP"), None), "sdk:others");
     assert_eq!(named("codex", Some("IDE"), None), "ide:vscode");
     assert_eq!(named("codex", Some("agent_hud"), None), "desktop:agenthud");
     assert_eq!(named("codex", Some("codex_ask"), None), "others:codex-ask");
