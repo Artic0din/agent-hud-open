@@ -64,6 +64,10 @@ pub enum Profiles {
     /// names. A profile that lacks the path is left out, so nothing is
     /// made in a profile the client has not set up.
     Inside(&'static str),
+    /// Like `Inside`, but only the profiles: the folder itself holds no
+    /// path of its own (T3 Code's
+    /// `~/.t3/userdata/providers/antigravity/<hash>/antigravity-acp`).
+    OnlyInside(&'static str),
 }
 
 const fn plain(
@@ -141,7 +145,7 @@ impl Location {
                     .map(|value| (*key, value))
             })
             .map(|(key, value)| {
-                if self.base == Base::Home && key == "DSH_HOME" {
+                if self.base == Base::Home && matches!(key, "DSH_HOME" | "T3CODE_HOME") {
                     expand_home(base, &value)
                 } else {
                     PathBuf::from(value)
@@ -185,7 +189,9 @@ impl Location {
         };
         // The profiles a folder holds, each by its name.
         let held = |folder: &Path| -> Vec<PathBuf> {
-            let Some(Profiles::Inside(subfolder)) = self.profiles else {
+            let (Some(Profiles::Inside(subfolder)) | Some(Profiles::OnlyInside(subfolder))) =
+                self.profiles
+            else {
                 return Vec::new();
             };
             let profiles = folder.join(subfolder);
@@ -199,9 +205,10 @@ impl Location {
             paths.sort();
             paths
         };
+        let own = !matches!(self.profiles, Some(Profiles::OnlyInside(_)));
         folders
             .iter()
-            .flat_map(|folder| std::iter::once(self.at(folder)).chain(held(folder)))
+            .flat_map(|folder| own.then(|| self.at(folder)).into_iter().chain(held(folder)))
             .collect()
     }
 
@@ -464,6 +471,54 @@ mod tests {
                 &["d/profiles/ops", "d/profiles/ops/config.yaml", present[1]]
             ),
             paths(&["d/config.yaml", "d/profiles/ops/config.yaml"])
+        );
+    }
+
+    #[test]
+    fn only_profiles_inside_the_folder() {
+        let t3 = Location {
+            profiles: Some(Profiles::OnlyInside("userdata/providers/antigravity")),
+            ..Location::home(&["T3CODE_HOME"], &[".t3"], "antigravity-acp")
+        };
+        let resolve = |named: Option<&str>, present: &[&str]| {
+            let disk = Disk {
+                present: present.iter().map(PathBuf::from).collect(),
+            };
+            let env = |key: &str| named.filter(|_| key == "T3CODE_HOME").map(str::to_owned);
+            t3.resolve(Path::new("h"), &env, &disk)
+        };
+        let paths = |list: &[&str]| list.iter().map(PathBuf::from).collect::<Vec<_>>();
+        assert!(resolve(None, &[]).is_empty());
+        assert!(resolve(None, &["h/.t3"]).is_empty());
+        let hash = "h/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32";
+        let acp = format!("{hash}/antigravity-acp");
+        let present = [
+            "h/.t3/userdata/providers/antigravity/beta",
+            "h/.t3/userdata/providers/antigravity/beta/antigravity-acp",
+            hash,
+            &acp,
+            // Set up only for the CLI: left out.
+            "h/.t3/userdata/providers/antigravity/gamma",
+        ];
+        assert_eq!(
+            resolve(None, &present),
+            paths(&[
+                &acp,
+                "h/.t3/userdata/providers/antigravity/beta/antigravity-acp"
+            ])
+        );
+        // The folder a variable names holds its own instances.
+        assert_eq!(
+            resolve(
+                Some("t"),
+                &[
+                    "t/userdata/providers/antigravity/x",
+                    "t/userdata/providers/antigravity/x/antigravity-acp",
+                    hash,
+                    &acp,
+                ]
+            ),
+            paths(&["t/userdata/providers/antigravity/x/antigravity-acp"])
         );
     }
 }

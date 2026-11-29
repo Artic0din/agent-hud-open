@@ -53,13 +53,21 @@ pub(super) fn quote(consumer: &str, region: Region) -> Option<(Origin, Quote)> {
             user.custom.get(name).cloned().or_else(|| {
                 let normalized = normalized_model_name(name)?;
                 let route = name.split_once('#').map(|(_, route)| route);
-                user.custom
-                    .iter()
-                    .find(|(listed, _)| {
-                        listed.split_once('#').map(|(_, route)| route) == route
-                            && normalized_model_name(listed).as_deref() == Some(normalized.as_str())
-                    })
-                    .map(|(_, price)| price.clone())
+                let find = |target: &str| {
+                    user.custom
+                        .iter()
+                        .find(|(listed, _)| {
+                            listed.split_once('#').map(|(_, route)| route) == route
+                                && normalized_model_name(listed).as_deref() == Some(target)
+                        })
+                        .map(|(_, price)| price.clone())
+                };
+                find(&normalized).or_else(|| {
+                    catalog()
+                        .aliases
+                        .get(&normalized)
+                        .and_then(|canonical| find(canonical))
+                })
             })
         };
         let custom = custom(model).or_else(|| route.and_then(|_| custom(bare)));
@@ -116,8 +124,20 @@ pub(super) fn scaled(amount: i128, times: f64) -> i128 {
 /// the price page shows it: input, output, cache read and cache write, at the
 /// base rates (no prompt tier, off peak).
 pub(crate) fn price_quote(consumer: &str) -> Option<(Origin, String, [f64; 4])> {
+    price_quote_at(consumer, Region::International)
+}
+
+/// A catalog model's price as the price page lists it: the owner's, else
+/// its international list, else its China list for a model only sold there.
+pub(crate) fn catalog_price_quote(model: &str) -> Option<(Origin, String, [f64; 4])> {
+    let consumer = format!("catalog-model:{model}");
+    price_quote_at(&consumer, Region::International)
+        .or_else(|| price_quote_at(&consumer, Region::China))
+}
+
+fn price_quote_at(consumer: &str, region: Region) -> Option<(Origin, String, [f64; 4])> {
     let per_million = |pico: i128| pico as f64 / 1e6;
-    let (origin, quote) = quote(consumer, Region::International)?;
+    let (origin, quote) = quote(consumer, region)?;
     Some(match quote {
         Quote::Flat(currency, rates) => (origin, currency, rates.map(per_million)),
         Quote::Listed(listing, times) => {

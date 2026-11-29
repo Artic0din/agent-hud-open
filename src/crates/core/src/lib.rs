@@ -222,7 +222,7 @@ impl AgentHudCore {
         };
         let recorded = database.as_ref().and_then(data_version::recorded);
         let pricing_checked_on = database.as_ref().and_then(data_version::pricing_checked_on);
-        if pricing_checked_on.as_deref() != Some(pricing::checked_on()) {
+        if pricing_checked_on.as_deref() != Some(pricing::catalog_fingerprint()) {
             for head in logs.values_mut() {
                 head.list_cost_priced = false;
             }

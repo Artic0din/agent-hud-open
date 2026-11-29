@@ -315,7 +315,7 @@ fn a_newer_price_catalog_reprices_saved_session_checkpoints_on_launch() {
             |row| row.get(0),
         )
         .unwrap();
-    assert_eq!(recorded, crate::pricing::checked_on());
+    assert_eq!(recorded, crate::pricing::catalog_fingerprint());
 
     // Simulate a database saved under an older catalog where Fable 5.2 had no list price.
     {
@@ -368,7 +368,7 @@ fn a_newer_price_catalog_reprices_saved_session_checkpoints_on_launch() {
             |row| row.get(0),
         )
         .unwrap();
-    assert_eq!(updated, crate::pricing::checked_on());
+    assert_eq!(updated, crate::pricing::catalog_fingerprint());
 }
 
 #[test]
@@ -487,5 +487,5 @@ fn a_failed_reprice_write_leaves_checkpoint_eligible_and_holds_catalog_marker() 
             |row| row.get(0),
         )
         .unwrap();
-    assert_eq!(updated, crate::pricing::checked_on());
+    assert_eq!(updated, crate::pricing::catalog_fingerprint());
 }

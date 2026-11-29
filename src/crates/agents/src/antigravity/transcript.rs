@@ -8,13 +8,16 @@ use crate::transcript::{
 use serde_json::Value;
 use std::path::Path;
 
-/// Infers the Antigravity client surface (`Desktop`, `IDE`, or `CLI`) from a
-/// storage path (`~/.gemini/antigravity`, `~/.gemini/antigravity-ide`, or
-/// `~/.gemini/antigravity-cli`).
+/// Infers the Antigravity client surface (`Desktop`, `IDE`, `CLI`, or `ACP`)
+/// from a storage path (`~/.gemini/antigravity`, `~/.gemini/antigravity-ide`,
+/// `~/.gemini/antigravity-cli`, or T3 Code's `antigravity-acp`).
 pub fn client_from_path(path: &Path) -> Option<String> {
-    for part in path.components() {
+    // The deepest folder wins: T3 Code's `antigravity-acp` sits inside a
+    // `providers/antigravity` folder.
+    for part in path.components().rev() {
         let name = part.as_os_str().to_str()?;
         match name {
+            "antigravity-acp" => return Some("ACP".into()),
             "antigravity-cli" => return Some("CLI".into()),
             "antigravity-ide" => return Some("IDE".into()),
             "antigravity" => return Some("Desktop".into()),

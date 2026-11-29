@@ -336,6 +336,30 @@ mod tests {
     }
 
     #[test]
+    fn t3_codes_antigravity_folders_are_read_as_antigravity() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().join("home");
+        let instance = home.join(
+            ".t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32",
+        );
+        std::fs::create_dir_all(instance.join("antigravity-acp")).unwrap(); // plain directory
+        let t3 = |env: &Environment| {
+            agent_source_roots(&home, env)
+                .into_iter()
+                .filter(|root| root.path.starts_with(&instance))
+                .map(|root| (root.provider, root.path))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            t3(&Environment::new()),
+            [("antigravity", instance.join("antigravity-acp"))]
+        );
+        let elsewhere = temp.path().join("elsewhere").to_string_lossy().into_owned();
+        let elsewhere = Environment::from([("T3CODE_HOME".into(), elsewhere)]);
+        assert!(t3(&elsewhere).is_empty());
+    }
+
+    #[test]
     fn capabilities_reports_antigravity_local_service_available() {
         let label = capabilities()["antigravityLocalService"]
             .as_str()

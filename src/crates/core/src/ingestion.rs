@@ -268,7 +268,7 @@ impl AgentHudCore {
             self.sessions_revision = self.sessions_revision.wrapping_add(1);
             self.listed_rows = None;
         }
-        let checked_on = crate::pricing::checked_on();
+        let checked_on = crate::pricing::catalog_fingerprint();
         if self.pricing_checked_on.as_deref() != Some(checked_on)
             && self
                 .logs

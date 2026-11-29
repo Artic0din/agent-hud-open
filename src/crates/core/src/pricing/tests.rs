@@ -534,3 +534,63 @@ fn november_2026_models_cost_their_list_prices() {
         ("CNY", expected)
     );
 }
+
+#[test]
+fn antigravity_ids_t3_code_sends_cost_their_models_list_prices() {
+    let hydrogen = [1_500_000, 1_500_000, 75_000, 7_500_000];
+    let neon = [3_000_000, 3_000_000, 150_000, 15_000_000];
+    let carbon = [4_000_000, 4_000_000, 200_000, 20_000_000];
+    let argon = [2_000_000, 2_000_000, 100_000, 10_000_000];
+    for (model, rates) in [
+        ("gemini-4-hydrogen", hydrogen),
+        ("gemini-4-hydrogen-low", hydrogen),
+        ("gemini-4-hydrogen-xhigh", hydrogen),
+        ("gemini-4-hydrogen-tiered-high", hydrogen),
+        ("gemini-4-hydrogen-tiered-xhigh", hydrogen),
+        ("gemini-flash-worker-agy", hydrogen),
+        ("gemini-4-neon-xhigh", neon),
+        ("gemini-pro-orchestrator-neon", neon),
+        ("gemini-4-carbon-xhigh", carbon),
+        ("gemini-4-argon-xhigh", argon),
+        ("gemini-4-argon-trial", argon),
+    ] {
+        let (tokens, expected) = listed(50_000, rates);
+        assert_eq!(
+            cost("antigravity", model, &tokens),
+            Some(expected),
+            "{model}"
+        );
+        assert_eq!(
+            context_window("antigravity", model, None, None),
+            Some(1_048_576),
+            "{model}"
+        );
+    }
+    // A custom price on a canonical catalog ID also applies to its aliases,
+    // while an explicit override on the alias itself still wins.
+    let (tokens, _) = listed(50_000, hydrogen);
+    set_user_prices(user_prices_from(&serde_json::json!({
+        "customPrices": {
+            "gemini-4-hydrogen": {"currency": "USD", "input": 0.0, "output": 0.0, "cacheRead": 0.0, "cacheWrite": 0.0}
+        }
+    })));
+    assert_eq!(
+        cost("antigravity", "gemini-4-hydrogen-xhigh", &tokens),
+        Some(0)
+    );
+    assert_eq!(
+        cost("antigravity", "gemini-flash-worker-agy", &tokens),
+        Some(0)
+    );
+    set_user_prices(user_prices_from(&serde_json::json!({
+        "customPrices": {
+            "gemini-4-hydrogen": {"currency": "USD", "input": 0.0, "output": 0.0, "cacheRead": 0.0, "cacheWrite": 0.0},
+            "gemini-4-hydrogen-xhigh": {"currency": "USD", "input": 1.0, "output": 2.0, "cacheRead": 0.0, "cacheWrite": 0.0}
+        }
+    })));
+    assert_eq!(
+        cost("antigravity", "gemini-4-hydrogen-xhigh", &tokens),
+        Some(8_000 * 1_000_000 + 1_000 * 2_000_000)
+    );
+    set_user_prices(UserPrices::default());
+}

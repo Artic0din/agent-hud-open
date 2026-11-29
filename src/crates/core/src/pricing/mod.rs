@@ -19,7 +19,7 @@ pub(crate) use overrides::{
     claude_route, is_local_route, set_route_prices, set_user_prices, user_prices_from, RoutePrices,
     UserPrices,
 };
-pub(crate) use quote::{price_quote, Origin};
+pub(crate) use quote::{catalog_price_quote, price_quote, Origin};
 pub use regions::PriceRegions;
 
 const PICOS_PER_UNIT: f64 = 1_000_000_000_000.0;
@@ -235,6 +235,31 @@ fn catalog() -> &'static Catalog {
 
 pub fn checked_on() -> &'static str {
     &catalog().checked_on
+}
+
+/// Content fingerprint of `catalog.json` (`<checkedOn>:<fnv1a64>`), used to
+/// invalidate saved session list costs whenever any catalog rate or alias changes.
+pub fn catalog_fingerprint() -> &'static str {
+    static FINGERPRINT: OnceLock<String> = OnceLock::new();
+    FINGERPRINT.get_or_init(|| {
+        let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+        for byte in include_str!("catalog.json").as_bytes() {
+            hash ^= u64::from(*byte);
+            hash = hash.wrapping_mul(0x0100_0000_01b3);
+        }
+        format!("{}:{hash:016x}", checked_on())
+    })
+}
+
+/// Every model the catalog lists, as `(vendor, id)`, by vendor then id.
+pub(crate) fn catalog_entries() -> Vec<(&'static str, &'static str)> {
+    let mut entries = catalog()
+        .models
+        .iter()
+        .map(|(id, model)| (model.vendor.as_str(), id.as_str()))
+        .collect::<Vec<_>>();
+    entries.sort_by_cached_key(|(vendor, id)| (vendor.to_lowercase(), *id));
+    entries
 }
 
 /// Exact source normalization, not a display-name or family-name heuristic.

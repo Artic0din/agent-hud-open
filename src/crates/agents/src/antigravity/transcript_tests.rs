@@ -1,7 +1,7 @@
 use super::*;
 use crate::Log;
 use serde_json::json;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[test]
 fn cleans_user_request_tags_and_metadata() {
@@ -74,4 +74,26 @@ fn reduces_transcript_lifecycle_tools_and_items() {
     assert_eq!(items1.len(), 2);
     assert_eq!(items1[0].kind, LineKind::Thinking);
     assert_eq!(items1[1].kind, LineKind::Tool);
+}
+
+#[test]
+fn the_deepest_antigravity_folder_names_the_client() {
+    let t3 = "/Users/test/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32";
+    let client = |path: String| client_from_path(Path::new(&path));
+    assert_eq!(
+        client(format!("{t3}/antigravity-acp/conversations/id.db")).as_deref(),
+        Some("ACP")
+    );
+    assert_eq!(
+        client(format!("{t3}/antigravity-cli/conversations/id.db")).as_deref(),
+        Some("CLI")
+    );
+    assert_eq!(
+        client("/Users/test/.gemini/antigravity/conversations/id.db".into()).as_deref(),
+        Some("Desktop")
+    );
+    assert_eq!(
+        client("/Users/test/.gemini/antigravity-ide/brain/id/x".into()).as_deref(),
+        Some("IDE")
+    );
 }

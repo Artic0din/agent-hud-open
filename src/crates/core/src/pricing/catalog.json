@@ -1390,6 +1390,23 @@
       "contextWindow": 1048576,
       "peakHours": false
     },
+    "gemini-4-hydrogen": {
+      "vendor": "Google",
+      "prices": {
+        "international": {
+          "rates": {
+            "input": 1500000,
+            "cacheWrite": 1500000,
+            "cacheRead": 75000,
+            "output": 7500000
+          },
+          "tiers": []
+        }
+      },
+      "global": true,
+      "contextWindow": 1048576,
+      "peakHours": false
+    },
     "gemini-3.8-flash": {
       "vendor": "Google",
       "prices": {
@@ -3024,7 +3041,19 @@
     "kimi-k3-1-pro": "kimi-k3.1-pro",
     "kimi-k3-1-pro-max": "kimi-k3.1-pro",
     "kimi-k3.1-pro-max": "kimi-k3.1-pro",
-    "gpt-daybreak-blue": "gpt-5.6-sol"
+    "gpt-daybreak-blue": "gpt-5.6-sol",
+    "gemini-4-hydrogen-low": "gemini-4-hydrogen",
+    "gemini-4-hydrogen-medium": "gemini-4-hydrogen",
+    "gemini-4-hydrogen-high": "gemini-4-hydrogen",
+    "gemini-4-hydrogen-xhigh": "gemini-4-hydrogen",
+    "gemini-4-hydrogen-tiered-high": "gemini-4-hydrogen",
+    "gemini-4-hydrogen-tiered-xhigh": "gemini-4-hydrogen",
+    "gemini-flash-worker-agy": "gemini-4-hydrogen",
+    "gemini-4-neon-xhigh": "gemini-4-neon",
+    "gemini-pro-orchestrator-neon": "gemini-4-neon",
+    "gemini-4-carbon-xhigh": "gemini-4-carbon",
+    "gemini-4-argon-xhigh": "gemini-4-argon",
+    "gemini-4-argon-trial": "gemini-4-argon"
   },
   "vendorServices": {
     "anthropic": "Anthropic",
