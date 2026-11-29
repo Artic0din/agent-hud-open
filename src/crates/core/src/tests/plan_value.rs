@@ -326,11 +326,16 @@ fn a_newer_price_catalog_reprices_saved_session_checkpoints_on_launch() {
         head.unpriced_tokens = Some(1_100_000);
         head.list_cost_priced = true;
         let encoded = serde_json::to_string(&*head).unwrap();
-        db.execute(
-            "UPDATE ingestion_logs SET head=?1 WHERE path=?2",
-            rusqlite::params![encoded, log_path.to_string_lossy()],
-        )
-        .unwrap();
+        let updated = db
+            .execute(
+                "UPDATE ingestion_logs SET head=?1 WHERE path=?2",
+                rusqlite::params![
+                    encoded,
+                    crate::log_files::native_path(&log_path).to_string_lossy()
+                ],
+            )
+            .unwrap();
+        assert_eq!(updated, 1, "the stale head is saved under the log's key");
         db.execute(
             "UPDATE ingestion_meta SET value='2026-10-26' WHERE key='pricing_checked_on'",
             [],
@@ -393,11 +398,16 @@ fn a_failed_reprice_write_leaves_checkpoint_eligible_and_holds_catalog_marker() 
         head.unpriced_tokens = Some(1_100_000);
         head.list_cost_priced = true;
         let encoded = serde_json::to_string(&*head).unwrap();
-        db.execute(
-            "UPDATE ingestion_logs SET head=?1 WHERE path=?2",
-            rusqlite::params![encoded, log_path.to_string_lossy()],
-        )
-        .unwrap();
+        let updated = db
+            .execute(
+                "UPDATE ingestion_logs SET head=?1 WHERE path=?2",
+                rusqlite::params![
+                    encoded,
+                    crate::log_files::native_path(&log_path).to_string_lossy()
+                ],
+            )
+            .unwrap();
+        assert_eq!(updated, 1, "the stale head is saved under the log's key");
         db.execute(
             "UPDATE ingestion_meta SET value='2026-10-26' WHERE key='pricing_checked_on'",
             [],
@@ -469,7 +479,7 @@ fn a_failed_reprice_write_leaves_checkpoint_eligible_and_holds_catalog_marker() 
             .unwrap()
             .query_row::<String, _, _>(
                 "SELECT head FROM ingestion_logs WHERE path=?1",
-                rusqlite::params![log_path.to_string_lossy()],
+                rusqlite::params![crate::log_files::native_path(&log_path).to_string_lossy()],
                 |row| row.get(0),
             )
             .unwrap(),
