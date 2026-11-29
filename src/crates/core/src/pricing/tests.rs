@@ -592,5 +592,19 @@ fn antigravity_ids_t3_code_sends_cost_their_models_list_prices() {
         cost("antigravity", "gemini-4-hydrogen-xhigh", &tokens),
         Some(8_000 * 1_000_000 + 1_000 * 2_000_000)
     );
+    // The canonical ID's own price wins over a dated variant of it, whatever
+    // order the overrides are held in.
+    for _ in 0..32 {
+        set_user_prices(user_prices_from(&serde_json::json!({
+            "customPrices": {
+                "gemini-4-hydrogen": {"currency": "USD", "input": 0.0, "output": 0.0, "cacheRead": 0.0, "cacheWrite": 0.0},
+                "gemini-4-hydrogen-20261101": {"currency": "USD", "input": 1.0, "output": 2.0, "cacheRead": 0.0, "cacheWrite": 0.0}
+            }
+        })));
+        assert_eq!(
+            cost("antigravity", "gemini-4-hydrogen-xhigh", &tokens),
+            Some(0)
+        );
+    }
     set_user_prices(UserPrices::default());
 }

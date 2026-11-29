@@ -53,14 +53,20 @@ pub(super) fn quote(consumer: &str, region: Region) -> Option<(Origin, Quote)> {
             user.custom.get(name).cloned().or_else(|| {
                 let normalized = normalized_model_name(name)?;
                 let route = name.split_once('#').map(|(_, route)| route);
+                // The exact ID first: the map's order is random, so a scan
+                // could pick a dated variant over the ID itself.
                 let find = |target: &str| {
-                    user.custom
-                        .iter()
-                        .find(|(listed, _)| {
-                            listed.split_once('#').map(|(_, route)| route) == route
-                                && normalized_model_name(listed).as_deref() == Some(target)
-                        })
-                        .map(|(_, price)| price.clone())
+                    let exact =
+                        route.map_or(target.to_owned(), |route| format!("{target}#{route}"));
+                    user.custom.get(&exact).cloned().or_else(|| {
+                        user.custom
+                            .iter()
+                            .find(|(listed, _)| {
+                                listed.split_once('#').map(|(_, route)| route) == route
+                                    && normalized_model_name(listed).as_deref() == Some(target)
+                            })
+                            .map(|(_, price)| price.clone())
+                    })
                 };
                 find(&normalized).or_else(|| {
                     catalog()
